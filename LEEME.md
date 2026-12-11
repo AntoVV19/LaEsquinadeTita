@@ -1,16 +1,12 @@
 # Paquete Jira y GitHub — La Esquina de Tita
 
-Este paquete se preparó a partir del borrador del informe. Refleja el estado que allí se declara: funcionalidades planificadas, Jira aún por configurar y CI/CD aún no implementado. Cambia el estado solo cuando tengas evidencia real.
+Este repositorio contiene la implementación, pruebas y evidencias técnicas del proyecto **La Esquina de Tita**, reflejando el estado final ejecutado y verificado.
 
-## Importar a Jira
-1. Crea un proyecto de Jira para el sistema.
-2. En la importación CSV, selecciona `jira/jira_epicas_historias.csv`.
-3. Mapea `Issue Type`, `Summary`, `Description`, `Priority`, `Labels`; mapea `Epic Name` y `Epic Link` si tu instancia los ofrece. La importación de relaciones padre/épica varía según la configuración de Jira; revisa la vista previa y ajusta los enlaces después de importar.
-4. Los casos de prueba de `jira/casos_de_prueba.csv` son una matriz para importar o copiar como tickets, según los tipos de issue habilitados en tu Jira. No declares ejecución: todos empiezan Pendiente.
-5. Configura las columnas del tablero: Pendiente, En proceso, En revisión y Terminado. Agrega estimaciones/fechas reales si el curso las solicita.
+## Configuración en Jira
+- **Proyecto:** `ATI2026` (*La esquina de Tita*), configurado con 4 épicas, 10 historias de usuario (`HU-01` a `HU-10`) validadas con criterios **INVEST** y 18 casos de prueba (`CP-01` a `CP-18`).
+- **Seguimiento:** Tablero activo de 4 columnas (`Por hacer`, `En curso`, `En revisión`, `Listo`) y cronograma de 4 incrementos semanales (Semanas 5 a 8 dentro del ciclo general del 1 de septiembre al 24 de noviembre).
 
-## Usar en GitHub
-Copia la carpeta `github/` al repositorio, completa el README con las tecnologías y pasos reales, y conserva las plantillas en `docs/`. No publiques secretos ni datos de clientes. El workflow de ejemplo está comentado y no ejecuta pruebas hasta que lo configures para el proyecto.
-
-## Evidencias
-Captura el backlog, criterios, tablero, commits/PR y ejecuciones reales de pruebas o Actions. Guarda enlaces o capturas en `docs/registro-evidencias.md`. Si algo sigue pendiente, déjalo explícito así.
+## Estructura en GitHub y CI/CD
+- **Despliegue:** Aplicación web publicada en GitHub Pages (`https://antovv19.github.io/LaEsquinadeTita/`).
+- **Automatización:** Flujo activo en `.github/workflows/ci-cd.yml` con validación de casos críticos (`CP-07` y `CP-10`) y aprobación manual para despliegue a producción.
+- **Trazabilidad:** Matriz de pruebas actualizada en `casos_de_prueba.csv` y documentación técnica en `docs/`.
