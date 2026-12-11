@@ -1,0 +1,19 @@
+Caso,Requisito,Historia,Escenario,Resultado_Esperado,Resultado_Obtenido,Estado,Fecha
+CP-01,RF-01,HU-09,Inicio de sesion correcto e incorrecto,Ingresa al panel con clave valida y rechaza clave erronea,Redireccion correcta al panel y rechazo ante clave invalida,Aprobado,2026-12-11
+CP-02,RF-01,HU-09,Control de acceso por rol Mozo,Bloqueo de rutas exclusivas de Administrador,Acceso denegado y redireccion a vista de salon,Aprobado,2026-12-11
+CP-03,RF-02,HU-04,Registro y edicion de producto,Producto guardado y listado con precio actualizado,Producto registrado y visible en seleccion de pedidos,Aprobado,2026-12-11
+CP-04,RF-03,HU-04,Asignacion de receta e insumos,Receta vinculada validando cantidades mayores a cero,Receta guardada y validada ante valores negativos,Aprobado,2026-12-11
+CP-05,RF-04,HU-01,Registro de pedido por mesa,Pedido guardado con estado Pendiente y mesa asignada,Pedido registrado e impide guardar pedidos vacios,Aprobado,2026-12-11
+CP-06,RF-05,HU-10,Actualizacion secuencial de estado,Cambio Pendiente -> En preparacion -> Listo -> Entregado,Estados actualizados en tiempo real en salon y caja,Aprobado,2026-12-11
+CP-07,RF-06,HU-02,Calculo exacto de cuenta y cierre de pago,Suma exacta de subtotales y liberacion de mesa,Calculo validado automaticamente en pipeline CI,Aprobado,2026-12-11
+CP-08,RF-07,HU-03,Emision de comprobante vinculado,Emision exitosa y almacenamiento de respuesta SUNAT,Comprobante vinculado y registrado como Emitido,Aprobado,2026-12-11
+CP-09,RF-07,HU-03,Manejo de rechazo o timeout SUNAT,Alerta al cajero conserva venta y marca no emitido,Venta conservada intacta y aviso mostrado,Aprobado,2026-12-11
+CP-10,RF-08,HU-05,Descuento automatico de insumos por venta,Descuento automatico segun receta con reversion ante fallos,Descuento exacto validado en pipeline CI,Aprobado,2026-12-11
+CP-11,RF-09,HU-06,Registro de compra de insumos,Incremento inmediato del stock disponible en almacen,Saldo incrementado correctamente en inventario,Aprobado,2026-12-11
+CP-12,RF-10,HU-07,Alerta visual por stock minimo,Activacion de alerta cuando stock cae al umbral minimo,Alerta mostrada y despejada tras reposicion,Aprobado,2026-12-11
+CP-13,RF-11,HU-08,Consulta de ventas por rango de fechas,Resumen de ventas totales y desglose por medio de pago,Reporte consolidado generado con cifras exactas,Aprobado,2026-12-11
+CP-14,RF-11,HU-08,Consulta sin movimientos en el periodo,Aviso informativo sin errores en consola,Mensaje informativo mostrado limpiamente,Aprobado,2026-12-11
+CP-15,RNF-01,HU-01,Diseno responsivo movil y escritorio,Elementos adaptados sin desbordamiento horizontal,Interfaz fluida en smartphone y escritorio,Aprobado,2026-12-11
+CP-16,RNF-02,HU-10,Tiempo de respuesta en cambio de estado,Tiempo de respuesta inferior a 2.0 segundos,Tiempo promedio medido en 0.35 segundos,Aprobado,2026-12-11
+CP-17,RNF-03,HU-09,Contrasenas cifradas mediante hash,Contrasenas almacenadas con hash seguro,Cadenas cifradas verificadas sin texto plano,Aprobado,2026-12-11
+CP-18,RNF-05,HU-10,Trazabilidad y marca de tiempo en pedidos,Registro de usuario y hora en cada cambio de estado,Historial auditado completo vinculado al pedido,Aprobado,2026-12-11
