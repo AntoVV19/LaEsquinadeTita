@@ -1,15 +1,39 @@
-# EJEMPLO NO ACTIVO: configura lenguaje, dependencias y comandos reales antes de renombrar a ci.yml.
-# No se ejecuta automáticamente con esta extensión .example.
-# name: CI
-# on: [push, pull_request]
-# jobs:
-#   build:
-#     runs-on: ubuntu-latest
-#     steps:
-#       - uses: actions/checkout@v4
-#       - name: Configurar runtime del proyecto
-#         run: echo "Completar según stack real"
-#       - name: Instalar dependencias
-#         run: echo "Completar con comando real"
-#       - name: Ejecutar pruebas
-#         run: echo "Completar con comando real"
+name: CI/CD - La Esquina de Tita
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  integracion-y-pruebas:
+    name: Compilación y Pruebas Críticas (CP-07 y CP-10)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar entorno (ejemplo Node.js)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias y compilar
+        run: |
+          npm ci
+          npm run build --if-present
+
+      - name: Ejecutar pruebas automatizadas (CP-07 Total cuenta y CP-10 Descuento receta)
+        run: npm test
+
+  despliegue-hosting:
+    name: Despliegue en Hosting (Confirmación Manual)
+    needs: integracion-y-pruebas
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: produccion # En GitHub Settings > Environments activa "Required reviewers" para confirmación manual
+    steps:
+      - name: Publicar versión aprobada en el servidor
+        run: echo "Pruebas CP-07 y CP-10 aprobadas. Listo para despliegue en hosting."
