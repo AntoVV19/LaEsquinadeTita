@@ -1,0 +1,15 @@
+# EJEMPLO NO ACTIVO: configura lenguaje, dependencias y comandos reales antes de renombrar a ci.yml.
+# No se ejecuta automáticamente con esta extensión .example.
+# name: CI
+# on: [push, pull_request]
+# jobs:
+#   build:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - name: Configurar runtime del proyecto
+#         run: echo "Completar según stack real"
+#       - name: Instalar dependencias
+#         run: echo "Completar con comando real"
+#       - name: Ejecutar pruebas
+#         run: echo "Completar con comando real"
