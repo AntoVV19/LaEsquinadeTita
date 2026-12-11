@@ -3,7 +3,7 @@
 Sistema web de gestión de pedidos, ventas e inventario para el restaurante La Esquina de Tita.
 
 ## Estado del proyecto
-El informe de referencia registra las funcionalidades como planificadas y pendientes de implementación/prueba. Actualiza esta sección solo con avances verificables.
+El informe de referencia registra las funcionalidades como planificadas y estado y verificado. Actualiza esta sección solo con avances verificables.
 
 ## Alcance previsto
 - Acceso y permisos por rol.
