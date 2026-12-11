@@ -3,7 +3,7 @@
 Este repositorio contiene la implementación, pruebas y evidencias técnicas del proyecto **La Esquina de Tita**, reflejando el estado final ejecutado y verificado.
 
 ## Configuración en Jira
-- **Proyecto:** `ATI2026` (*La esquina de Tita*), configurado con 4 épicas, 10 historias de usuario (`HU-01` a `HU-10`) validadas con criterios **INVEST** y 18 casos de prueba (`CP-01` a `CP-18`).
+- **Proyecto:** `LEDT` (*La esquina de Tita*), configurado con 4 épicas, 10 historias de usuario (`HU-01` a `HU-10`) validadas con criterios **INVEST** y 18 casos de prueba (`CP-01` a `CP-18`).
 - **Seguimiento:** Tablero activo de 4 columnas (`Por hacer`, `En curso`, `En revisión`, `Listo`) y cronograma de 4 incrementos semanales (Semanas 5 a 8 dentro del ciclo general del 1 de septiembre al 24 de noviembre).
 
 ## Estructura en GitHub y CI/CD
