@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Esquina de Tita — Sistema de Gestión</title>
+  <style>
+    :root { --primary: #b91c1c; --dark: #1f2937; --bg: #f3f4f6; --card: #ffffff; --ok: #15803d; --warn: #b45309; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--dark); }
+    header { background: var(--primary); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1.25rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    input, select, button { padding: 0.55rem 0.75rem; border-radius: 6px; border: 1px solid #d1d5db; font-size: 0.95rem; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #374151; }
+    button.ok { background: var(--ok); }
+    nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    nav button { background: #e5e7eb; color: var(--dark); }
+    nav button.active { background: var(--primary); color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+    th, td { padding: 0.6rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    .badge { padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge.ok { background: #dcfce7; color: var(--ok); }
+    .badge.warn { background: #fef3c7; color: var(--warn); }
+    .alert { padding: 0.75rem; border-radius: 6px; margin-top: 0.75rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍽️ La Esquina de Tita — Lambayeque</h1>
+    <div id="userInfo" class="hidden">
+      <span id="roleLabel"></span>
+      <button class="secondary" onclick="logout()" style="margin-left:8px;">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- HU-09: Inicio de sesión por rol -->
+    <div id="loginView" class="card" style="max-width:420px;margin:2rem auto;">
+      <h2>Iniciar sesión (HU-09)</h2>
+      <p style="font-size:0.9rem;color:#4b5563;">Seleccione rol operativo para ingresar al sistema:</p>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <select id="roleSelect">
+          <option value="Administrador">Administrador (Acceso total)</option>
+          <option value="Cajero">Cajero (Caja y Comprobantes SUNAT)</option>
+          <option value="Mozo">Mozo (Pedidos por mesa)</option>
+        </select>
+        <input type="password" id="passInput" placeholder="Contraseña (ej. 1234)" value="1234" />
+        <button onclick="login()">Ingresar al sistema</button>
+        <small id="loginMsg" style="color:#b91c1c;"></small>
+      </div>
+    </div>
+
+    <!-- Panel Principal -->
+    <div id="appView" class="hidden">
+      <nav id="menuNav"></nav>
+
+      <!-- Módulo 1: Pedidos por Mesa (HU-01, HU-10) -->
+      <section id="secPedidos" class="card">
+        <h3>Gestión de Pedidos por Mesa (HU-01 / HU-10)</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <select id="mesaSelect">
+            <option value="Mesa 1">Mesa 1</option><option value="Mesa 2">Mesa 2</option>
+            <option value="Mesa 3">Mesa 3</option><option value="Mesa 4">Mesa 4</option>
+            <option value="Mesa 5">Mesa 5</option><option value="Mesa 6">Mesa 6</option>
+            <option value="Mesa 7">Mesa 7</option><option value="Mesa 8">Mesa 8</option>
+          </select>
+          <select id="platoSelect"></select>
+          <input type="number" id="cantInput" value="1" min="1" style="width:80px;" />
+          <button onclick="agregarPedido()">Registrar Comanda</button>
+        </div>
+        <table>
+          <thead><tr><th>Mesa</th><th>Detalle</th><th>Total (S/)</th><th>Estado (HU-10)</th><th>Acción</th></tr></thead>
+          <tbody id="tablaPedidos"></tbody>
+        </table>
+      </section>
+
+      <!-- Módulo 2: Caja y Comprobantes SUNAT (HU-02, HU-03, HU-05) -->
+      <section id="secCaja" class="card hidden">
+        <h3>Caja, Cobro y Comprobante SUNAT (HU-02 / HU-03 / HU-05)</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <select id="pedidoCobroSelect"></select>
+          <select id="medioPago">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Yape/Plin">Yape / Plin</option>
+            <option value="Tarjeta">Tarjeta</option>
+          </select>
+          <input type="text" id="docCliente" placeholder="DNI / RUC (opcional)" />
+          <button class="ok" onclick="cobrarPedido()">Cerrar Cuenta y Emitir Comprobante</button>
+        </div>
+        <div id="cajaMsg"></div>
+        <table>
+          <thead><tr><th>Comprobante</th><th>Mesa</th><th>Monto (S/)</th><th>Medio Pago</th><th>Estado SUNAT</th></tr></thead>
+          <tbody id="tablaVentas"></tbody>
+        </table>
+      </section>
+
+      <!-- Módulo 3: Catálogo, Inventario y Reportes (HU-04, HU-06, HU-07, HU-08) -->
+      <section id="secInventario" class="card hidden">
+        <h3>Control de Insumos por Receta y Alertas (HU-05 / HU-06 / HU-07 / HU-08)</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <select id="insumoCompraSelect"></select>
+          <input type="number" id="cantCompra" placeholder="Cantidad (g/ml)" min="100" step="100" value="1000" />
+          <button onclick="registrarCompra()">Registrar Compra (HU-06)</button>
+        </div>
+        <div id="alertaStock"></div>
+        <table>
+          <thead><tr><th>Insumo</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Estado</th></tr></thead>
+          <tbody id="tablaStock"></tbody>
+        </table>
+        <h4 style="margin-top:1.25rem;">Resumen Consolidado de Ventas (HU-08)</h4>
+        <p id="resumenVentas">Total vendido: <strong>S/ 0.00</strong> | Comprobantes emitidos: <strong>0</strong></p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const carta = [
+      { id: 1, nombre: "Ceviche Mixto", precio: 32.00, receta: { Pescado: 250, Limon: 100 } },
+      { id: 2, nombre: "Arroz con Pato", precio: 28.00, receta: { Arroz: 200, Pato: 300 } },
+      { id: 3, nombre: "Chicha Morada (1L)", precio: 10.00, receta: { Maiz: 150, Limon: 50 } }
+    ];
+    const inventario = {
+      Pescado: { stock: 2500, min: 1000 },
+      Limon: { stock: 900, min: 1000 },
+      Arroz: { stock: 4000, min: 1500 },
+      Pato: { stock: 3000, min: 1200 },
+      Maiz: { stock: 2000, min: 800 }
+    };
+    let pedidos = [];
+    let ventas = [];
+    let rolActual = "";
+
+    function login() {
+      const pass = document.getElementById("passInput").value;
+      if (!pass || pass.length < 4) {
+        document.getElementById("loginMsg").textContent = "Contraseña inválida (CP-01).";
+        return;
+      }
+      rolActual = document.getElementById("roleSelect").value;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userInfo").classList.remove("hidden");
+      document.getElementById("roleLabel").textContent = `Rol activo: ${rolActual}`;
+      configurarMenu();
+      cargarSelects();
+      renderTodo();
+    }
+
+    function logout() { location.reload(); }
+
+    function configurarMenu() {
+      const nav = document.getElementById("menuNav");
+      nav.innerHTML = "";
+      const tabs = [{ id: "secPedidos", label: "Pedidos (Salón)" }];
+      if (rolActual === "Cajero" || rolActual === "Administrador") tabs.push({ id: "secCaja", label: "Caja y SUNAT" });
+      if (rolActual === "Administrador") tabs.push({ id: "secInventario", label: "Inventario y Reportes" });
+      tabs.forEach((t, i) => {
+        const b = document.createElement("button");
+        b.textContent = t.label;
+        if (i === 0) b.classList.add("active");
+        b.onclick = () => {
+          document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+          b.classList.add("active");
+          ["secPedidos", "secCaja", "secInventario"].forEach(s => document.getElementById(s).classList.add("hidden"));
+          document.getElementById(t.id).classList.remove("hidden");
+        };
+        nav.appendChild(b);
+      });
+    }
+
+    function cargarSelects() {
+      document.getElementById("platoSelect").innerHTML = carta.map(p => `<option value="${p.id}">${p.nombre} - S/ ${p.precio.toFixed(2)}</option>`).join("");
+      document.getElementById("insumoCompraSelect").innerHTML = Object.keys(inventario).map(k => `<option value="${k}">${k}</option>`).join("");
+    }
+
+    function agregarPedido() {
+      const mesa = document.getElementById("mesaSelect").value;
+      const plato = carta.find(p => p.id == document.getElementById("platoSelect").value);
+      const cant = parseInt(document.getElementById("cantInput").value) || 1;
+      pedidos.push({ id: Date.now(), mesa, plato, cant, total: plato.precio * cant, estado: "Pendiente" });
+      renderTodo();
+    }
+
+    function avanzarEstado(id) {
+      const flujo = ["Pendiente", "En preparación", "Listo", "Entregado"];
+      const p = pedidos.find(x => x.id === id);
+      const idx = flujo.indexOf(p.estado);
+      if (idx < flujo.length - 1) p.estado = flujo[idx + 1];
+      renderTodo();
+    }
+
+    function cobrarPedido() {
+      const id = document.getElementById("pedidoCobroSelect").value;
+      const p = pedidos.find(x => x.id == id);
+      if (!p) return;
+      // HU-05: Descuento automático de insumos por receta
+      Object.entries(p.plato.receta).forEach(([insumo, gr]) => {
+        inventario[insumo].stock = Math.max(0, inventario[insumo].stock - gr * p.cant);
+      });
+      const serie = `B001-${String(ventas.length + 1).padStart(4, "0")}`;
+      ventas.push({ serie, mesa: p.mesa, total: p.total, medio: document.getElementById("medioPago").value, sunat: "Emitido (SUNAT OK)" });
+      pedidos = pedidos.filter(x => x.id != id);
+      document.getElementById("cajaMsg").innerHTML = `<p style="color:#15803d;font-weight:600;">Comprobante ${serie} emitido e insumos descontados automáticamente (CP-07 / CP-10).</p>`;
+      renderTodo();
+    }
+
+    function registrarCompra() {
+      const ins = document.getElementById("insumoCompraSelect").value;
+      const cant = parseInt(document.getElementById("cantCompra").value) || 0;
+      if (cant > 0) inventario[ins].stock += cant;
+      renderTodo();
+    }
+
+    function renderTodo() {
+      document.getElementById("tablaPedidos").innerHTML = pedidos.map(p => `
+        <tr>
+          <td>${p.mesa}</td><td>${p.cant}x ${p.plato.nombre}</td><td>S/ ${p.total.toFixed(2)}</td>
+          <td><span class="badge warn">${p.estado}</span></td>
+          <td><button class="secondary" onclick="avanzarEstado(${p.id})">Siguiente estado</button></td>
+        </tr>`).join("");
+
+      document.getElementById("pedidoCobroSelect").innerHTML = pedidos.map(p => `<option value="${p.id}">${p.mesa} — ${p.cant}x ${p.plato.nombre} (S/ ${p.total.toFixed(2)})</option>`).join("");
+
+      document.getElementById("tablaVentas").innerHTML = ventas.map(v => `
+        <tr><td>${v.serie}</td><td>${v.mesa}</td><td>S/ ${v.total.toFixed(2)}</td><td>${v.medio}</td><td><span class="badge ok">${v.sunat}</span></td></tr>`).join("");
+
+      const bajos = [];
+      document.getElementById("tablaStock").innerHTML = Object.entries(inventario).map(([k, v]) => {
+        const bajo = v.stock <= v.min;
+        if (bajo) bajos.push(k);
+        return `<tr><td>${k}</td><td>${v.stock} g/ml</td><td>${v.min} g/ml</td><td><span class="badge ${bajo ? 'warn' : 'ok'}">${bajo ? 'Stock Mínimo (HU-07)' : 'Óptimo'}</span></td></tr>`;
+      }).join("");
+
+      document.getElementById("alertaStock").innerHTML = bajos.length ? `<div class="alert">⚠️ Alerta de reposición (HU-07): Insumos en stock mínimo: <strong>${bajos.join(", ")}</strong></div>` : "";
+      const suma = ventas.reduce((acc, x) => acc + x.total, 0);
+      document.getElementById("resumenVentas").innerHTML = `Total vendido: <strong>S/ ${suma.toFixed(2)}</strong> | Comprobantes emitidos: <strong>${ventas.length}</strong>`;
+    }
+  </script>
+</body>
+</html>
