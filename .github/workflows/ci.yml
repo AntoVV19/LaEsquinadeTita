@@ -1,0 +1,20 @@
+name: CI - La Esquina de Tita
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar runtime Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verificar estructura de documentación y código
+        run: ls -la && ls -la docs/ tests/
+
+      - name: Ejecutar pruebas críticas (CP-07 y CP-10)
+        run: node tests/pruebas.test.js
