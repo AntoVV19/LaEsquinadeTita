@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Esquina de Tita — Sistema de Gestión</title>
+  <title>La Esquina de Tita — Sistema de Gestión 2026</title>
   <style>
-    :root { --primary: #b91c1c; --dark: #1f2937; --bg: #f3f4f6; --card: #ffffff; --ok: #15803d; --warn: #b45309; }
-   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root { --primary: #b91c1c; --dark: #1f2937; --bg: #f3f4f6; --card: #ffffff; --ok: #15803d; --warn: #b45309; --pdf: #1d4ed8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--dark); }
     header { background: var(--primary); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
     header h1 { margin: 0; font-size: 1.25rem; }
-    .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+    .container { max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem; }
     .card { background: var(--card); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1.25rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
     input, select, button { padding: 0.55rem 0.75rem; border-radius: 6px; border: 1px solid #d1d5db; font-size: 0.95rem; }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
     button:hover { opacity: 0.92; }
     button.secondary { background: #374151; }
     button.ok { background: var(--ok); }
+    button.pdf { background: var(--pdf); padding: 0.4rem 0.65rem; font-size: 0.85rem; }
     nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
     nav button { background: #e5e7eb; color: var(--dark); }
     nav button.active { background: var(--primary); color: #fff; }
@@ -32,7 +32,7 @@
 </head>
 <body>
   <header>
-    <h1>🍽️ La Esquina de Tita — Lambayeque</h1>
+    <h1>🍽️ La Esquina de Tita — Lambayeque (2026)</h1>
     <div id="userInfo" class="hidden">
       <span id="roleLabel"></span>
       <button class="secondary" onclick="logout()" style="margin-left:8px;">Cerrar sesión</button>
@@ -70,9 +70,9 @@
             <option value="Mesa 5">Mesa 5</option><option value="Mesa 6">Mesa 6</option>
             <option value="Mesa 7">Mesa 7</option><option value="Mesa 8">Mesa 8</option>
           </select>
-          <select id="platoSelect"></select>
+          <select id="platoSelect" style="min-width:290px;"></select>
           <input type="number" id="cantInput" value="1" min="1" style="width:80px;" />
-          <button onclick="agregarPedido()">Registrar Comanda</button>
+          <button onclick="agregarPedido()">➕ Registrar Comanda</button>
         </div>
         <table>
           <thead><tr><th>Mesa</th><th>Detalle</th><th>Total (S/)</th><th>Estado (HU-10)</th><th>Acción</th></tr></thead>
@@ -84,18 +84,22 @@
       <section id="secCaja" class="card hidden">
         <h3>Caja, Cobro y Comprobante SUNAT (HU-02 / HU-03 / HU-05)</h3>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-          <select id="pedidoCobroSelect"></select>
+          <select id="pedidoCobroSelect" style="min-width:280px;"></select>
+          <select id="tipoComprobante">
+            <option value="BOLETA ELECTRÓNICA">Boleta Electrónica</option>
+            <option value="FACTURA ELECTRÓNICA">Factura Electrónica</option>
+          </select>
           <select id="medioPago">
             <option value="Efectivo">Efectivo</option>
             <option value="Yape/Plin">Yape / Plin</option>
             <option value="Tarjeta">Tarjeta</option>
           </select>
           <input type="text" id="docCliente" placeholder="DNI / RUC (opcional)" />
-          <button class="ok" onclick="cobrarPedido()">Cerrar Cuenta y Emitir Comprobante</button>
+          <button class="ok" onclick="cobrarPedido()">💳 Cerrar Cuenta y Emitir</button>
         </div>
         <div id="cajaMsg"></div>
         <table>
-          <thead><tr><th>Comprobante</th><th>Mesa</th><th>Monto (S/)</th><th>Medio Pago</th><th>Estado SUNAT</th></tr></thead>
+          <thead><tr><th>Comprobante</th><th>Mesa</th><th>Detalle</th><th>Monto (S/)</th><th>Medio Pago</th><th>Estado SUNAT</th><th>Imprimir / PDF</th></tr></thead>
           <tbody id="tablaVentas"></tbody>
         </table>
       </section>
@@ -105,8 +109,8 @@
         <h3>Control de Insumos por Receta y Alertas (HU-05 / HU-06 / HU-07 / HU-08)</h3>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <select id="insumoCompraSelect"></select>
-          <input type="number" id="cantCompra" placeholder="Cantidad (g/ml)" min="100" step="100" value="1000" />
-          <button onclick="registrarCompra()">Registrar Compra (HU-06)</button>
+          <input type="number" id="cantCompra" placeholder="Cantidad (g/ml/und)" min="1" step="1" value="1000" />
+          <button onclick="registrarCompra()">📦 Registrar Compra (HU-06)</button>
         </div>
         <div id="alertaStock"></div>
         <table>
@@ -120,18 +124,76 @@
   </div>
 
   <script>
+    // Catálogo completo con precios actuales 2026 por categorías
     const carta = [
-      { id: 1, nombre: "Ceviche Mixto", precio: 32.00, receta: { Pescado: 250, Limon: 100 } },
-      { id: 2, nombre: "Arroz con Pato", precio: 28.00, receta: { Arroz: 200, Pato: 300 } },
-      { id: 3, nombre: "Chicha Morada (1L)", precio: 10.00, receta: { Maiz: 150, Limon: 50 } }
+      // Platos Marinos
+      { id: 1, cat: "Platos Marinos", nombre: "Ceviche de Pescado", precio: 35.00, receta: { Pescado: 250, Limon: 100 } },
+      { id: 2, cat: "Platos Marinos", nombre: "Ceviche Mixto", precio: 32.00, receta: { Pescado: 180, Mariscos: 120, Limon: 100 } },
+      { id: 3, cat: "Platos Marinos", nombre: "Chinguirito", precio: 40.00, receta: { Pescado: 220, Limon: 100 } },
+      { id: 4, cat: "Platos Marinos", nombre: "Chancadito", precio: 35.00, receta: { Pescado: 200, Mariscos: 100, Limon: 80 } },
+      { id: 5, cat: "Platos Marinos", nombre: "Tiradito de Tollo", precio: 35.00, receta: { Pescado: 240, Limon: 90 } },
+      { id: 6, cat: "Platos Marinos", nombre: "Conchas Negras", precio: 35.00, receta: { Mariscos: 250, Limon: 100 } },
+      { id: 7, cat: "Platos Marinos", nombre: "Conchas Negras + Tollo + Chinguirito", precio: 55.00, receta: { Pescado: 250, Mariscos: 200, Limon: 150 } },
+      { id: 8, cat: "Platos Marinos", nombre: "Ronda Marina", precio: 45.00, receta: { Pescado: 200, Mariscos: 200, Arroz: 150 } },
+      { id: 9, cat: "Platos Marinos", nombre: "Trío Marino", precio: 45.00, receta: { Pescado: 200, Mariscos: 150, Arroz: 150 } },
+
+      // Platos Criollos
+      { id: 10, cat: "Platos Criollos", nombre: "Arroz con Langostino (Paladares)", precio: 30.00, receta: { Arroz: 220, Mariscos: 180 } },
+      { id: 11, cat: "Platos Criollos", nombre: "Arroz con Langostino", precio: 25.00, receta: { Arroz: 200, Mariscos: 150 } },
+      { id: 12, cat: "Platos Criollos", nombre: "Arroz con Pato", precio: 25.00, receta: { Arroz: 220, Pato: 300 } },
+      { id: 13, cat: "Platos Criollos", nombre: "Arroz con Mariscos (Paladares)", precio: 25.00, receta: { Arroz: 220, Mariscos: 180 } },
+      { id: 14, cat: "Platos Criollos", nombre: "Arroz con Mariscos", precio: 25.00, receta: { Arroz: 200, Mariscos: 150 } },
+      { id: 15, cat: "Platos Criollos", nombre: "Arroz con Cabrito", precio: 20.00, receta: { Arroz: 220, Cabrito: 280 } },
+      { id: 16, cat: "Platos Criollos", nombre: "Cabrito Deshuesado", precio: 30.00, receta: { Arroz: 220, Cabrito: 320 } },
+      { id: 17, cat: "Platos Criollos", nombre: "Chaufa de Mariscos", precio: 25.00, receta: { Arroz: 250, Mariscos: 150 } },
+      { id: 18, cat: "Platos Criollos", nombre: "Arroz con Conchas Negras", precio: 30.00, receta: { Arroz: 220, Mariscos: 180 } },
+      { id: 19, cat: "Platos Criollos", nombre: "Tacu Tacu con Cabrito", precio: 30.00, receta: { Arroz: 200, Cabrito: 280 } },
+      { id: 20, cat: "Platos Criollos", nombre: "Tacu Tacu con Mariscos", precio: 30.00, receta: { Arroz: 200, Mariscos: 160 } },
+      { id: 21, cat: "Platos Criollos", nombre: "Tacu Tacu con Filete de Pollo", precio: 30.00, receta: { Arroz: 200, Pollo: 250 } },
+      { id: 22, cat: "Platos Criollos", nombre: "Tacu Tacu con Cabrito Deshuesado", precio: 35.00, receta: { Arroz: 200, Cabrito: 320 } },
+
+      // Frituras
+      { id: 23, cat: "Frituras", nombre: "Combinado", precio: 35.00, receta: { Pescado: 200, Mariscos: 150 } },
+      { id: 24, cat: "Frituras", nombre: "Pescado Frito", precio: 25.00, receta: { Pescado: 280, Arroz: 180 } },
+      { id: 25, cat: "Frituras", nombre: "Filete a lo Macho", precio: 30.00, receta: { Pescado: 250, Mariscos: 120 } },
+      { id: 26, cat: "Frituras", nombre: "Langoraya", precio: 30.00, receta: { Pescado: 200, Mariscos: 150 } },
+      { id: 27, cat: "Frituras", nombre: "Chicharrón de Pescado", precio: 25.00, receta: { Pescado: 260, Limon: 50 } },
+      { id: 28, cat: "Frituras", nombre: "Chicharrón Mixto", precio: 25.00, receta: { Pescado: 150, Mariscos: 150 } },
+      { id: 29, cat: "Frituras", nombre: "Tortilla de Raya", precio: 25.00, receta: { Pescado: 220 } },
+      { id: 30, cat: "Frituras", nombre: "Jalea Mixta", precio: 30.00, receta: { Pescado: 200, Mariscos: 180, Limon: 60 } },
+      { id: 31, cat: "Frituras", nombre: "Filete de Tollo", precio: 20.00, receta: { Pescado: 250, Arroz: 180 } },
+      { id: 32, cat: "Frituras", nombre: "Filete de Pollo", precio: 25.00, receta: { Pollo: 260, Arroz: 180 } },
+
+      // Chupes
+      { id: 33, cat: "Chupes", nombre: "Chupe de Langostino", precio: 30.00, receta: { Mariscos: 200, Arroz: 80 } },
+      { id: 34, cat: "Chupes", nombre: "Chupe de Mariscos", precio: 25.00, receta: { Mariscos: 180, Arroz: 80 } },
+      { id: 35, cat: "Chupes", nombre: "Chupe de Cangrejos", precio: 25.00, receta: { Mariscos: 220, Arroz: 80 } },
+      { id: 36, cat: "Chupes", nombre: "Chupe de Pescado", precio: 25.00, receta: { Pescado: 220, Arroz: 80 } },
+
+      // Bebidas
+      { id: 37, cat: "Bebidas", nombre: "Chicha Morada (1 Litro)", precio: 10.00, receta: { Maiz: 150, Limon: 50 } },
+      { id: 38, cat: "Bebidas", nombre: "Pilsen / Cristal 650 ml", precio: 9.00, receta: { BebidasUnd: 1 } },
+      { id: 39, cat: "Bebidas", nombre: "Cerveza Cuzqueña Negra 620 ml", precio: 10.00, receta: { BebidasUnd: 1 } },
+      { id: 40, cat: "Bebidas", nombre: "Cerveza Cuzqueña Trigo 620 ml", precio: 10.00, receta: { BebidasUnd: 1 } },
+      { id: 41, cat: "Bebidas", nombre: "Gaseosa Coca Cola / Inca Kola 1L", precio: 8.00, receta: { BebidasUnd: 1 } },
+      { id: 42, cat: "Bebidas", nombre: "Gaseosa Coca Cola / Inca Kola 1/2 Litro", precio: 4.00, receta: { BebidasUnd: 1 } },
+      { id: 43, cat: "Bebidas", nombre: "Gaseosa Coca Cola / Inca Kola Mediana", precio: 3.00, receta: { BebidasUnd: 1 } },
+      { id: 44, cat: "Bebidas", nombre: "Agua Mineral", precio: 3.00, receta: { BebidasUnd: 1 } },
+      { id: 45, cat: "Bebidas", nombre: "Frugos 1 Litro", precio: 6.00, receta: { BebidasUnd: 1 } }
     ];
+
     const inventario = {
-      Pescado: { stock: 2500, min: 1000 },
-      Limon: { stock: 900, min: 1000 },
-      Arroz: { stock: 4000, min: 1500 },
-      Pato: { stock: 3000, min: 1200 },
-      Maiz: { stock: 2000, min: 800 }
+      Pescado: { stock: 4500, min: 1500, und: "g" },
+      Mariscos: { stock: 3500, min: 1200, und: "g" },
+      Limon: { stock: 950, min: 1000, und: "ml" },
+      Arroz: { stock: 6000, min: 2000, und: "g" },
+      Pato: { stock: 3000, min: 1200, und: "g" },
+      Cabrito: { stock: 3200, min: 1200, und: "g" },
+      Pollo: { stock: 2800, min: 1000, und: "g" },
+      Maiz: { stock: 2000, min: 800, und: "g" },
+      BebidasUnd: { stock: 48, min: 12, und: "und" }
     };
+
     let pedidos = [];
     let ventas = [];
     let rolActual = "";
@@ -175,8 +237,18 @@
     }
 
     function cargarSelects() {
-      document.getElementById("platoSelect").innerHTML = carta.map(p => `<option value="${p.id}">${p.nombre} - S/ ${p.precio.toFixed(2)}</option>`).join("");
-      document.getElementById("insumoCompraSelect").innerHTML = Object.keys(inventario).map(k => `<option value="${k}">${k}</option>`).join("");
+      const categorias = [...new Set(carta.map(p => p.cat))];
+      document.getElementById("platoSelect").innerHTML = categorias.map(cat => {
+        const opciones = carta
+          .filter(p => p.cat === cat)
+          .map(p => `<option value="${p.id}">${p.nombre} - S/ ${p.precio.toFixed(2)}</option>`)
+          .join("");
+        return `<optgroup label="${cat}">${opciones}</optgroup>`;
+      }).join("");
+
+      document.getElementById("insumoCompraSelect").innerHTML = Object.keys(inventario)
+        .map(k => `<option value="${k}">${k} (${inventario[k].und})</option>`)
+        .join("");
     }
 
     function agregarPedido() {
@@ -199,15 +271,116 @@
       const id = document.getElementById("pedidoCobroSelect").value;
       const p = pedidos.find(x => x.id == id);
       if (!p) return;
+
       // HU-05: Descuento automático de insumos por receta
-      Object.entries(p.plato.receta).forEach(([insumo, gr]) => {
-        inventario[insumo].stock = Math.max(0, inventario[insumo].stock - gr * p.cant);
+      Object.entries(p.plato.receta).forEach(([insumo, cantUsada]) => {
+        if (inventario[insumo]) {
+          inventario[insumo].stock = Math.max(0, inventario[insumo].stock - cantUsada * p.cant);
+        }
       });
-      const serie = `B001-${String(ventas.length + 1).padStart(4, "0")}`;
-      ventas.push({ serie, mesa: p.mesa, total: p.total, medio: document.getElementById("medioPago").value, sunat: "Emitido (SUNAT OK)" });
+
+      const tipo = document.getElementById("tipoComprobante").value;
+      const prefijo = tipo.startsWith("FACTURA") ? "F001" : "B001";
+      const serie = `${prefijo}-${String(ventas.length + 1).padStart(4, "0")}`;
+      const doc = document.getElementById("docCliente").value.trim() || "CLIENTES VARIOS";
+      const fecha = new Date().toLocaleString("es-PE");
+
+      const ventaObj = {
+        id: Date.now(),
+        serie,
+        tipo,
+        doc,
+        fecha,
+        mesa: p.mesa,
+        detalle: `${p.cant}x ${p.plato.nombre}`,
+        precioUnit: p.plato.precio,
+        cant: p.cant,
+        platoNombre: p.plato.nombre,
+        total: p.total,
+        medio: document.getElementById("medioPago").value,
+        sunat: "Emitido (SUNAT OK)"
+      };
+
+      ventas.push(ventaObj);
       pedidos = pedidos.filter(x => x.id != id);
-      document.getElementById("cajaMsg").innerHTML = `<p style="color:#15803d;font-weight:600;">Comprobante ${serie} emitido e insumos descontados automáticamente (CP-07 / CP-10).</p>`;
+      document.getElementById("cajaMsg").innerHTML = `
+        <div style="margin-top:8px;padding:10px;background:#dcfce7;border-radius:6px;color:#15803d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span><strong>✅ Comprobante ${serie} emitido</strong> e insumos descontados automáticamente (CP-07 / CP-10).</span>
+          <button class="pdf" onclick="imprimirBoleta(${ventaObj.id})">🖨️ Imprimir / Guardar PDF</button>
+        </div>`;
       renderTodo();
+    }
+
+    // Genera vista de ticket SUNAT y lanza diálogo de impresión / Guardar como PDF
+    function imprimirBoleta(ventaId) {
+      const v = ventas.find(x => x.id === ventaId);
+      if (!v) return;
+      const opGravada = (v.total / 1.18).toFixed(2);
+      const igv = (v.total - opGravada).toFixed(2);
+
+      const ventana = window.open("", "_blank", "width=400,height=650");
+      ventana.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <title>${v.serie} - La Esquina de Tita</title>
+          <style>
+            body { font-family: 'Courier New', monospace; width: 300px; margin: 15px auto; color: #000; font-size: 12px; }
+            .center { text-align: center; }
+            .bold { font-weight: bold; }
+            .line { border-top: 1px dashed #000; margin: 8px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            td, th { padding: 3px 0; }
+            .right { text-align: right; }
+            .btn-print { display: block; width: 100%; padding: 10px; background: #b91c1c; color: #fff; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 15px; font-family: sans-serif; }
+            @media print { .btn-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="center">
+            <div class="bold" style="font-size:15px;">RESTAURANTE "LA ESQUINA DE TITA"</div>
+            <div>Esq. Tacna y Colón - Lambayeque / Chiclayo</div>
+            <div>RUC: 20601234567</div>
+            <div>Tel: 979 466 614</div>
+          </div>
+          <div class="line"></div>
+          <div class="center bold">${v.tipo}<br>${v.serie}</div>
+          <div class="line"></div>
+          <div><strong>Fecha:</strong> ${v.fecha}</div>
+          <div><strong>Mesa:</strong> ${v.mesa}</div>
+          <div><strong>Cliente/Doc:</strong> ${v.doc}</div>
+          <div><strong>Forma Pago:</strong> ${v.medio}</div>
+          <div class="line"></div>
+          <table>
+            <thead>
+              <tr><th style="text-align:left;">CANT DESCRIPCIÓN</th><th class="right">IMPORTE</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${v.cant} x ${v.platoNombre}<br><small>(P.U. S/ ${v.precioUnit.toFixed(2)})</small></td>
+                <td class="right">S/ ${v.total.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="line"></div>
+          <table>
+            <tr><td>OP. GRAVADA:</td><td class="right">S/ ${opGravada}</td></tr>
+            <tr><td>I.G.V. (18%):</td><td class="right">S/ ${igv}</td></tr>
+            <tr class="bold" style="font-size:14px;"><td>TOTAL A PAGAR:</td><td class="right">S/ ${v.total.toFixed(2)}</td></tr>
+          </table>
+          <div class="line"></div>
+          <div class="center" style="font-size:11px;">
+            Representación impresa del Comprobante Electrónico.<br>
+            Autorizado mediante SUNAT.<br>
+            <strong>¡Gracias por su preferencia!</strong>
+          </div>
+          <button class="btn-print" onclick="window.print()">🖨️ Imprimir o Guardar como PDF</button>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      ventana.document.close();
     }
 
     function registrarCompra() {
@@ -228,13 +401,25 @@
       document.getElementById("pedidoCobroSelect").innerHTML = pedidos.map(p => `<option value="${p.id}">${p.mesa} — ${p.cant}x ${p.plato.nombre} (S/ ${p.total.toFixed(2)})</option>`).join("");
 
       document.getElementById("tablaVentas").innerHTML = ventas.map(v => `
-        <tr><td>${v.serie}</td><td>${v.mesa}</td><td>S/ ${v.total.toFixed(2)}</td><td>${v.medio}</td><td><span class="badge ok">${v.sunat}</span></td></tr>`).join("");
+        <tr>
+          <td><strong>${v.serie}</strong></td>
+          <td>${v.mesa}</td>
+          <td>${v.detalle}</td>
+          <td>S/ ${v.total.toFixed(2)}</td>
+          <td>${v.medio}</td>
+          <td><span class="badge ok">${v.sunat}</span></td>
+          <td>
+            <button class="pdf" onclick="imprimirBoleta(${v.id})" title="Imprimir o Guardar PDF">
+              🖨️ PDF / Imprimir
+            </button>
+          </td>
+        </tr>`).join("");
 
       const bajos = [];
       document.getElementById("tablaStock").innerHTML = Object.entries(inventario).map(([k, v]) => {
         const bajo = v.stock <= v.min;
         if (bajo) bajos.push(k);
-        return `<tr><td>${k}</td><td>${v.stock} g/ml</td><td>${v.min} g/ml</td><td><span class="badge ${bajo ? 'warn' : 'ok'}">${bajo ? 'Stock Mínimo (HU-07)' : 'Óptimo'}</span></td></tr>`;
+        return `<tr><td>${k}</td><td>${v.stock} ${v.und}</td><td>${v.min} ${v.und}</td><td><span class="badge ${bajo ? 'warn' : 'ok'}">${bajo ? 'Stock Mínimo (HU-07)' : 'Óptimo'}</span></td></tr>`;
       }).join("");
 
       document.getElementById("alertaStock").innerHTML = bajos.length ? `<div class="alert">⚠️ Alerta de reposición (HU-07): Insumos en stock mínimo: <strong>${bajos.join(", ")}</strong></div>` : "";
