@@ -311,14 +311,14 @@
       renderTodo();
     }
 
-    // Genera vista de ticket SUNAT y lanza diálogo de impresión / Guardar como PDF
+    // Genera comprobante SUNAT grande y legible para PDF o impresión
     function imprimirBoleta(ventaId) {
       const v = ventas.find(x => x.id === ventaId);
       if (!v) return;
       const opGravada = (v.total / 1.18).toFixed(2);
       const igv = (v.total - opGravada).toFixed(2);
 
-      const ventana = window.open("", "_blank", "width=400,height=650");
+      const ventana = window.open("", "_blank", "width=800,height=900");
       ventana.document.write(`
         <!DOCTYPE html>
         <html lang="es">
@@ -326,57 +326,102 @@
           <meta charset="UTF-8">
           <title>${v.serie} - La Esquina de Tita</title>
           <style>
-            body { font-family: 'Courier New', monospace; width: 300px; margin: 15px auto; color: #000; font-size: 12px; }
+            @page { size: A5 portrait; margin: 12mm; }
+            body {
+              font-family: 'Segoe UI', Arial, sans-serif;
+              width: 100%;
+              max-width: 520px;
+              margin: 0 auto;
+              padding: 20px;
+              color: #111827;
+              font-size: 15px;
+              line-height: 1.45;
+              border: 2px solid #1f2937;
+              border-radius: 8px;
+            }
             .center { text-align: center; }
             .bold { font-weight: bold; }
-            .line { border-top: 1px dashed #000; margin: 8px 0; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; }
-            td, th { padding: 3px 0; }
+            .titulo { font-size: 20px; font-weight: 800; color: #b91c1c; margin-bottom: 4px; }
+            .recuadro-serie {
+              border: 2px solid #b91c1c;
+              background: #fef2f2;
+              padding: 8px;
+              margin: 12px 0;
+              border-radius: 6px;
+              font-size: 16px;
+              font-weight: bold;
+            }
+            .line { border-top: 1px dashed #6b7280; margin: 12px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 15px; }
+            th { background: #f3f4f6; padding: 8px 6px; border-bottom: 2px solid #1f2937; }
+            td { padding: 8px 6px; border-bottom: 1px solid #e5e7eb; }
+            .totales td { border-bottom: none; padding: 4px 6px; }
+            .total-final { font-size: 18px; font-weight: 800; background: #f3f4f6; border-top: 2px solid #1f2937 !important; }
             .right { text-align: right; }
-            .btn-print { display: block; width: 100%; padding: 10px; background: #b91c1c; color: #fff; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 15px; font-family: sans-serif; }
-            @media print { .btn-print { display: none; } }
+            .btn-print {
+              display: block; width: 100%; padding: 12px; background: #b91c1c;
+              color: #fff; border: none; border-radius: 6px; font-size: 16px;
+              font-weight: bold; cursor: pointer; margin-top: 18px;
+            }
+            @media print {
+              .btn-print { display: none; }
+              body { border: none; max-width: 100%; padding: 0; }
+            }
           </style>
         </head>
         <body>
           <div class="center">
-            <div class="bold" style="font-size:15px;">RESTAURANTE "LA ESQUINA DE TITA"</div>
+            <div class="titulo">RESTAURANTE "LA ESQUINA DE TITA"</div>
             <div>Esq. Tacna y Colón - Lambayeque / Chiclayo</div>
-            <div>RUC: 20601234567</div>
-            <div>Tel: 979 466 614</div>
+            <div class="bold">RUC: 20601234567 | Tel: 979 466 614</div>
           </div>
+
+          <div class="center recuadro-serie">
+            ${v.tipo}<br>N.° ${v.serie}
+          </div>
+
+          <div><strong>Fecha y Hora:</strong> ${v.fecha}</div>
+          <div><strong>Mesa atendida:</strong> ${v.mesa}</div>
+          <div><strong>Cliente / Doc:</strong> ${v.doc}</div>
+          <div><strong>Medio de Pago:</strong> ${v.medio}</div>
+
           <div class="line"></div>
-          <div class="center bold">${v.tipo}<br>${v.serie}</div>
-          <div class="line"></div>
-          <div><strong>Fecha:</strong> ${v.fecha}</div>
-          <div><strong>Mesa:</strong> ${v.mesa}</div>
-          <div><strong>Cliente/Doc:</strong> ${v.doc}</div>
-          <div><strong>Forma Pago:</strong> ${v.medio}</div>
-          <div class="line"></div>
+
           <table>
             <thead>
-              <tr><th style="text-align:left;">CANT DESCRIPCIÓN</th><th class="right">IMPORTE</th></tr>
+              <tr>
+                <th style="text-align:left;">CANT. DESCRIPCIÓN</th>
+                <th class="right">P. UNIT.</th>
+                <th class="right">IMPORTE</th>
+              </tr>
             </thead>
             <tbody>
               <tr>
-                <td>${v.cant} x ${v.platoNombre}<br><small>(P.U. S/ ${v.precioUnit.toFixed(2)})</small></td>
-                <td class="right">S/ ${v.total.toFixed(2)}</td>
+                <td><strong>${v.cant}x</strong> ${v.platoNombre}</td>
+                <td class="right">S/ ${v.precioUnit.toFixed(2)}</td>
+                <td class="right bold">S/ ${v.total.toFixed(2)}</td>
               </tr>
             </tbody>
           </table>
+
           <div class="line"></div>
-          <table>
+
+          <table class="totales">
             <tr><td>OP. GRAVADA:</td><td class="right">S/ ${opGravada}</td></tr>
             <tr><td>I.G.V. (18%):</td><td class="right">S/ ${igv}</td></tr>
-            <tr class="bold" style="font-size:14px;"><td>TOTAL A PAGAR:</td><td class="right">S/ ${v.total.toFixed(2)}</td></tr>
+            <tr class="total-final"><td>TOTAL A PAGAR:</td><td class="right">S/ ${v.total.toFixed(2)}</td></tr>
           </table>
+
           <div class="line"></div>
-          <div class="center" style="font-size:11px;">
+
+          <div class="center" style="font-size:13px; color:#374151;">
             Representación impresa del Comprobante Electrónico.<br>
-            Autorizado mediante SUNAT.<br>
+            Autorizado mediante SUNAT — Estado: <strong>EMITIDO OK</strong><br><br>
             <strong>¡Gracias por su preferencia!</strong>
           </div>
+
           <button class="btn-print" onclick="window.print()">🖨️ Imprimir o Guardar como PDF</button>
-          <script>window.onload = function() { window.print(); };<\/script>
+          <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
         </body>
         </html>
       `);
